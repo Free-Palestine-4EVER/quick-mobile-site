@@ -1,0 +1,52 @@
+{
+  "name": "Quick mobile",
+  "nameAr": null,
+  "category": "Cell phone store",
+  "categoryAr": null,
+  "phoneLocal": "07 9805 0999",
+  "phoneIntl": "+962 7 9805 0999",
+  "whatsappNumber": "962798050999",
+  "address": "Khalil As-Salem St., Amman",
+  "addressAr": null,
+  "plusCode": "XVW7+2R Amman",
+  "lat": 31.995044,
+  "lng": 35.8619666,
+  "hoursRaw": [
+    "Saturday, 10 AM to 12:30 AM",
+    "Sunday, 10 AM to 1 AM",
+    "Monday, 10 AM to 12 AM",
+    "Tuesday, 10 AM to 12 AM",
+    "Wednesday, 10 AM to 12 AM",
+    "Thursday, 10 AM to 12 AM",
+    "Friday, 2 PM to 12 AM"
+  ],
+  "rating": 3.8,
+  "reviewCount": 645,
+  "reviews": [],
+  "photos": [
+    "photos/photo-1.jpg",
+    "photos/photo-2.jpg",
+    "photos/photo-3.jpg",
+    "photos/photo-4.jpg",
+    "photos/photo-5.jpg",
+    "photos/photo-6.jpg",
+    "photos/photo-7.jpg",
+    "photos/photo-8.jpg",
+    "photos/photo-9.jpg"
+  ],
+  "menuOrServices": [],
+  "instagram": "https://www.instagram.com/quickmobilejordan1",
+  "facebook": null,
+  "website": "https://www.instagram.com/quickmobilejordan1",
+  "placeId": "0x151ca1d1c3e183e1:0x80746ffcc3e28def",
+  "mapsUrl": "https://www.google.com/maps/place/Quick+mobile/@31.995044,35.8619666,17z/data=!3m1!4b1!4m6!3m5!1s0x151ca1d1c3e183e1:0x80746ffcc3e28def!8m2!3d31.995044!4d35.8645415!16s%2Fg%2F11d_6_2qtg?hl=en",
+  "reviewUrl": "https://search.google.com/local/writereview?placeid=0x151ca1d1c3e183e1:0x80746ffcc3e28def",
+  "missingFields": [
+    "nameAr",
+    "categoryAr",
+    "addressAr",
+    "reviews",
+    "menuOrServices",
+    "facebook"
+  ]
+}

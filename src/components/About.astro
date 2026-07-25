@@ -1,0 +1,63 @@
+---
+import { Image } from "astro:assets";
+import { shots } from "../data/photos";
+import { t, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<section class="about" id="about">
+  <div class="shell about__grid" data-reveal-group>
+    <div class="about__body">
+      <p class="eyebrow" data-reveal>{t.aboutKicker[lang]}</p>
+      <h2 class="h2 about__title" data-reveal>{t.aboutTitle[lang]}</h2>
+
+      <p data-reveal>{t.aboutP1[lang]}</p>
+      <p data-reveal>{t.aboutP2[lang]}</p>
+      <p data-reveal>{t.aboutP3[lang]}</p>
+
+      <blockquote class="about__quote" data-reveal>{t.pride1[lang]}</blockquote>
+    </div>
+
+    <figure class="about__media" data-reveal>
+      {/* the clip lives on this inner frame so the caption below it is never clipped away */}
+      <div class="about__frame">
+        <Image
+          src={shots.redWall.src}
+          alt={shots.redWall.alt[lang]}
+          widths={[520, 780, 1040]}
+          sizes="(min-width: 940px) 42vw, 100vw"
+          format="webp"
+          quality={80}
+          loading="lazy"
+        />
+      </div>
+      <figcaption class="about__tag">
+        {lang === "ar" ? "جدار الإكسسوارات" : "The accessory wall"}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import { scroll } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const media = document.querySelector<HTMLElement>(".about__media");
+  const img = media?.querySelector<HTMLElement>("img");
+
+  if (media && img && !reduce) {
+    // transform-only parallax: the photo drifts against the copy beside it
+    const stopAboutParallax = scroll(
+      (progress: number) => {
+        img.style.transform = `translate3d(0, ${(-8 + progress * -6).toFixed(2)}%, 0)`;
+      },
+      { target: media, offset: ["start end", "end start"] }
+    );
+    // stopAboutParallax is a plain cleanup function — call it, never .stop() it
+    window.addEventListener("pagehide", () => stopAboutParallax(), { once: true });
+  }
+</script>

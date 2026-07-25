@@ -1,0 +1,62 @@
+---
+import { facts, t, nav, telHref, waHref, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+
+interface Props {
+  lang: Lang;
+  there: string;
+}
+const { lang, there } = Astro.props;
+const other: Lang = lang === "ar" ? "en" : "ar";
+const brand = lang === "ar" ? facts.nameAr : facts.name;
+---
+
+<header class="bar" data-stuck="false" data-past-hero="false">
+  <div class="shell shell--wide bar__in">
+    <a class="bar__brand taptarget" href="#top" aria-label={brand}>
+      <svg class="qmark" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="28" cy="28" r="15" fill="none" stroke="#E02121" stroke-width="7"></circle>
+        <path d="M32 32 L46 48" stroke="#E02121" stroke-width="7" stroke-linecap="round"></path>
+        <circle cx="49" cy="19" r="4" fill="#E02121"></circle>
+      </svg>
+      <span>{brand}</span>
+    </a>
+
+    <nav class="bar__nav" aria-label={lang === "ar" ? "التنقل" : "Sections"}>
+      {
+        nav.map((n) => (
+          <a class="bar__link" href={`#${n.id}`} data-spy={n.id} aria-current="false">
+            {n[lang]}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="bar__end">
+      <a class="btn btn--sm btn--ghost bar__cta" href={telHref}>
+        <Icons name="call" />
+        <span>{t.ctaCall[lang]}</span>
+      </a>
+      <a
+        class="btn btn--sm btn--solid bar__cta"
+        href={waHref[lang]}
+        target="_blank"
+        rel="noopener"
+      >
+        <Icons name="whatsapp" />
+        <span>{t.ctaWhats[lang]}</span>
+      </a>
+      <a
+        class="langbtn"
+        href={there}
+        data-lang-switch={other}
+        hreflang={other}
+        lang={other}
+        aria-label={t.langSwitchLabel[lang]}
+      >
+        {t.langSwitch[lang]}
+      </a>
+    </div>
+  </div>
+  <div class="progress" aria-hidden="true"></div>
+</header>

@@ -1,0 +1,356 @@
+---
+import "../styles/global.css";
+import { getImage } from "astro:assets";
+import { shots } from "../data/photos";
+import { facts, t, schemaHours, type Lang } from "../data/site";
+import Bar from "../components/Bar.astro";
+import Rail from "../components/Rail.astro";
+import Dock from "../components/Dock.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const dir = lang === "ar" ? "rtl" : "ltr";
+const other: Lang = lang === "ar" ? "en" : "ar";
+
+const BASE = import.meta.env.BASE_URL; // already carries the trailing slash
+const here = `${BASE}${lang}/`;
+const there = `${BASE}${other}/`;
+
+const abs = (p: string) => new URL(p, Astro.site).toString();
+
+const og = await getImage({
+  src: shots.frontDesk.src,
+  width: 1200,
+  height: 630,
+  format: "jpeg",
+});
+const ogUrl = new URL(og.src, Astro.site).toString();
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "MobilePhoneStore",
+  "@id": abs(`${BASE}#store`),
+  name: facts.name,
+  alternateName: facts.nameAr,
+  url: abs(here),
+  image: ogUrl,
+  telephone: facts.phoneIntl.replace(/[^\d+]/g, ""),
+  // no priceRange: facts.json carries no price data, so any tier would be invented
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Khalil As-Salem St.",
+    addressLocality: "Amman",
+    addressCountry: "JO",
+  },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: facts.lat,
+    longitude: facts.lng,
+  },
+  hasMap: facts.mapsUrl,
+  sameAs: [facts.instagram, facts.mapsUrl],
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: facts.rating,
+    reviewCount: facts.reviewCount,
+    bestRating: 5,
+    worstRating: 1,
+  },
+  openingHoursSpecification: schemaHours.map((h) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: `https://schema.org/${h.d}`,
+    opens: h.o,
+    closes: h.c,
+  })),
+};
+---
+
+<!doctype html>
+<html lang={lang} dir={dir} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.htmlTitle[lang]}</title>
+    <meta name="description" content={t.metaDesc[lang]} />
+    <meta name="theme-color" content="#0E0E11" />
+    <link rel="icon" type="image/svg+xml" href={`${BASE}favicon.svg`} />
+    <link rel="canonical" href={abs(here)} />
+    <link rel="alternate" hreflang="ar" href={abs(`${BASE}ar/`)} />
+    <link rel="alternate" hreflang="en" href={abs(`${BASE}en/`)} />
+    <link rel="alternate" hreflang="x-default" href={abs(`${BASE}ar/`)} />
+
+    <meta property="og:type" content="business.business" />
+    <meta property="og:site_name" content={facts.name} />
+    <meta property="og:title" content={t.htmlTitle[lang]} />
+    <meta property="og:description" content={t.metaDesc[lang]} />
+    <meta property="og:url" content={abs(here)} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={lang === "ar" ? "ar_JO" : "en_US"} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={t.htmlTitle[lang]} />
+    <meta name="twitter:description" content={t.metaDesc[lang]} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    <script is:inline>
+      document.documentElement.classList.remove("no-js");
+    </script>
+    <script is:inline define:vars={{ lang, there }}>
+      // Honour a previously chosen language, once, without trapping the user.
+      try {
+        var saved = localStorage.getItem("qm-lang");
+        if (
+          saved &&
+          saved !== lang &&
+          (saved === "ar" || saved === "en") &&
+          !sessionStorage.getItem("qm-lang-redirected")
+        ) {
+          sessionStorage.setItem("qm-lang-redirected", "1");
+          location.replace(there);
+        }
+      } catch (e) {}
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{lang === "ar" ? "تخطَّ إلى المحتوى" : "Skip to content"}</a>
+    <Bar lang={lang} there={there} />
+    <Rail lang={lang} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <Dock lang={lang} />
+
+    <script>
+      import { animate, inView, scroll, stagger } from "motion";
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const dur = reduce ? 0.22 : 0.7;
+      const step = reduce ? 0.012 : 0.06;
+
+      // ── generic entrance choreography ──────────────────────────────────
+      // Observe each group's shared parent so a group animates together, once.
+      const groups = document.querySelectorAll<HTMLElement>("[data-reveal-group]");
+      groups.forEach((group) => {
+        inView(
+          group,
+          () => {
+            const items = group.querySelectorAll<HTMLElement>("[data-reveal]");
+            items.forEach((el) => el.classList.add("is-in"));
+            animate(
+              items,
+              { opacity: [0, 1], y: [20, 0] },
+              {
+                duration: dur,
+                delay: stagger(step, { startDelay: 0.02 }),
+                ease: [0.16, 1, 0.3, 1],
+              }
+            );
+          },
+          { amount: 0.15, margin: "0px 0px -8% 0px" }
+        );
+      });
+
+      // Lone reveals that are not part of a group
+      const solos = document.querySelectorAll<HTMLElement>(
+        "[data-reveal]:not([data-reveal-group] [data-reveal])"
+      );
+      solos.forEach((el) => {
+        inView(
+          el,
+          () => {
+            el.classList.add("is-in");
+          },
+          { amount: 0.2, margin: "0px 0px -8% 0px" }
+        );
+      });
+
+      // ── scroll progress + sticky bar state ─────────────────────────────
+      const pg = document.querySelector<HTMLElement>(".progress");
+      const bar = document.querySelector<HTMLElement>(".bar");
+      const hero = document.querySelector<HTMLElement>(".hero");
+      const dock = document.querySelector<HTMLElement>(".dock");
+
+      if (pg) {
+        scroll((progress: number) => {
+          pg.style.transform = `scaleX(${progress})`;
+        });
+      }
+
+      if (hero && bar) {
+        inView(
+          hero,
+          () => {
+            bar.dataset.pastHero = "false";
+            if (dock) dock.dataset.show = "false";
+            return () => {
+              bar.dataset.pastHero = "true";
+              if (dock) dock.dataset.show = "true";
+            };
+          },
+          { amount: 0.35 }
+        );
+      }
+
+      const onScrollState = () => {
+        if (bar) bar.dataset.stuck = window.scrollY > 24 ? "true" : "false";
+      };
+      onScrollState();
+      window.addEventListener("scroll", onScrollState, { passive: true });
+
+      // ── section spy for the rail + nav ─────────────────────────────────
+      const spied = document.querySelectorAll<HTMLElement>("section[id]");
+      const marks = document.querySelectorAll<HTMLElement>("[data-spy]");
+      const setActive = (id: string) => {
+        marks.forEach((m) => {
+          m.setAttribute("aria-current", m.dataset.spy === id ? "true" : "false");
+        });
+      };
+      const spy = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) setActive(e.target.id);
+          });
+        },
+        { rootMargin: "-45% 0px -50% 0px" }
+      );
+      spied.forEach((s) => spy.observe(s));
+
+      // ── desktop-only cursor effects ────────────────────────────────────
+      const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      if (fine && !reduce) {
+        // spotlight follow on the dark hero
+        const glow = document.querySelector<HTMLElement>(".hero__glow");
+        if (glow && hero) {
+          let raf = 0;
+          let tx = 30,
+            ty = 35;
+          hero.addEventListener(
+            "pointermove",
+            (e) => {
+              const r = hero.getBoundingClientRect();
+              tx = ((e.clientX - r.left) / r.width) * 100;
+              ty = ((e.clientY - r.top) / r.height) * 100;
+              if (!raf) {
+                raf = requestAnimationFrame(() => {
+                  glow.style.setProperty("--mx", tx + "%");
+                  glow.style.setProperty("--my", ty + "%");
+                  raf = 0;
+                });
+              }
+            },
+            { passive: true }
+          );
+        }
+
+        // magnetic pull on the primary conversion buttons
+        document.querySelectorAll<HTMLElement>("[data-magnet]").forEach((el) => {
+          const strength = Number(el.dataset.magnet) || 8;
+          el.addEventListener("pointermove", (e) => {
+            const r = el.getBoundingClientRect();
+            const dx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+            const dy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+            animate(
+              el,
+              { x: dx * strength, y: dy * strength },
+              { type: "spring", stiffness: 320, damping: 22 }
+            );
+          });
+          el.addEventListener("pointerleave", () => {
+            animate(el, { x: 0, y: 0 }, { type: "spring", stiffness: 260, damping: 20 });
+          });
+        });
+      }
+
+      // ── hero parallax (transform only) ─────────────────────────────────
+      const heroFrame = document.querySelector<HTMLElement>(".hero__frame");
+      if (heroFrame && hero) {
+        const travel = reduce ? 0 : 46;
+        scroll(
+          (progress: number) => {
+            heroFrame.style.setProperty(
+              "--py",
+              `${(progress * travel).toFixed(2)}px`
+            );
+            heroFrame.style.transform = `translate3d(0, ${(progress * travel).toFixed(2)}px, 0) rotate(var(--tilt))`;
+            heroFrame.style.opacity = String(reduce ? 1 : Math.max(0.35, 1 - progress * 0.75));
+          },
+          { target: hero, offset: ["start start", "end start"] }
+        );
+      }
+
+      // ── language toggle persistence ────────────────────────────────────
+      document.querySelectorAll<HTMLAnchorElement>("[data-lang-switch]").forEach((a) => {
+        a.addEventListener("click", () => {
+          try {
+            localStorage.setItem("qm-lang", a.dataset.langSwitch || "ar");
+            sessionStorage.setItem("qm-lang-redirected", "1");
+          } catch (e) {}
+        });
+      });
+
+      // ── live open / closed chip, computed from the real hours rows ─────
+      type Row = { dow: number; open: number; close: number; label: string };
+      const chips = document.querySelectorAll<HTMLElement>("[data-livechip]");
+      chips.forEach((chip) => {
+        const rows: Row[] = JSON.parse(chip.dataset.hours || "[]");
+        const strings = JSON.parse(chip.dataset.strings || "{}");
+        const now = new Date();
+        const day = now.getDay();
+        const mins = now.getHours() * 60 + now.getMinutes();
+
+        const today = rows.find((r) => r.dow === day);
+        const yday = rows.find((r) => r.dow === (day + 6) % 7);
+
+        let open = false;
+        let text = "";
+        // spill-over from yesterday (every row closes at or after midnight)
+        if (yday && yday.close > 1440 && mins < yday.close - 1440) {
+          open = true;
+          text = `${strings.open} · ${strings.closes} ${fmt(yday.close - 1440)}`;
+        } else if (today && mins >= today.open && mins < Math.min(today.close, 1440)) {
+          open = true;
+          text = `${strings.open} · ${strings.closes} ${fmt(today.close % 1440 || 0)}`;
+        } else {
+          const next =
+            today && mins < today.open
+              ? today
+              : rows.find((r) => r.dow === (day + 1) % 7);
+          open = false;
+          text = next
+            ? `${strings.closed} · ${strings.opens} ${fmt(next.open)}`
+            : strings.closed;
+        }
+        chip.dataset.open = String(open);
+        const label = chip.querySelector("[data-livechip-text]");
+        if (label) label.textContent = text;
+
+        function fmt(m: number) {
+          const h24 = Math.floor(m / 60) % 24;
+          const mm = m % 60;
+          const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+          const isAr = document.documentElement.lang === "ar";
+          const digits = (n: number | string) =>
+            isAr
+              ? String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)])
+              : String(n);
+          const ap = isAr ? (h24 < 12 ? "ص" : "م") : h24 < 12 ? "AM" : "PM";
+          const min = mm ? ":" + digits(String(mm).padStart(2, "0")) : "";
+          return `${digits(h12)}${min} ${ap}`;
+        }
+      });
+
+      // ── today's row in the hours table ─────────────────────────────────
+      const todayRow = document.querySelector<HTMLElement>(
+        `[data-dow="${new Date().getDay()}"]`
+      );
+      if (todayRow) todayRow.dataset.today = "true";
+    </script>
+  </body>
+</html>

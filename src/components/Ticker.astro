@@ -1,0 +1,39 @@
+---
+import { facts, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+// Every item below is a real number or a real, verifiable fact from facts.json.
+const items =
+  lang === "ar"
+    ? [
+        `${facts.rating} ★ على جوجل`,
+        `${facts.reviewCount} تقييم`,
+        "فاتحين ٧ أيام",
+        "لنص الليل",
+        "شارع خليل السالم · عمّان",
+        "جدار إكسسوارات كامل",
+      ]
+    : [
+        `${facts.rating} ★ on Google`,
+        `${facts.reviewCount} reviews`,
+        "Open 7 days",
+        "Till midnight",
+        "Khalil As-Salem St. · Amman",
+        "A full accessory wall",
+      ];
+const loop = [...items, ...items];
+---
+
+<!-- the clip wrapper contains the rotate+scaleX overflow so the page never
+     gains a horizontal scrollbar -->
+<div class="ticker-clip" aria-hidden="true">
+  <div class="ticker">
+    <div class="ticker__track">
+      {loop.map((i) => <span class="ticker__item">{i}</span>)}
+    </div>
+  </div>
+</div>

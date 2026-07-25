@@ -1,0 +1,30 @@
+---
+import { hours, t, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+// Real hoursRaw rows, handed to the client so the chip is computed, never asserted.
+const rows = hours.map((h) => ({ dow: h.dow, open: h.open, close: h.close }));
+const strings = {
+  open: t.openNow[lang],
+  closed: t.closedNow[lang],
+  closes: t.closesAt[lang],
+  opens: t.opensAt[lang],
+};
+// Server-rendered fallback: the honest, time-independent statement.
+const fallback = lang === "ar" ? "فاتحين ٧ أيام لنص الليل" : "Open 7 days till midnight";
+---
+
+<span
+  class="livechip"
+  data-livechip
+  data-open="false"
+  data-hours={JSON.stringify(rows)}
+  data-strings={JSON.stringify(strings)}
+>
+  <i aria-hidden="true"></i>
+  <span data-livechip-text>{fallback}</span>
+</span>

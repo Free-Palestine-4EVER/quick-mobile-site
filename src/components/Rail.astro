@@ -1,0 +1,19 @@
+---
+import { nav, type Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<nav class="rail" aria-label={lang === "ar" ? "تنقّل جانبي" : "Section progress"}>
+  {
+    nav.map((n) => (
+      <a class="rail__dot" href={`#${n.id}`} data-spy={n.id} aria-current="false">
+        <span>{n[lang]}</span>
+        <i aria-hidden="true" />
+      </a>
+    ))
+  }
+</nav>

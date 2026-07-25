@@ -1,0 +1,64 @@
+[2026-07-25T03:02:41.490Z] Extracting business data from https://www.google.com/maps/place/Quick+mobile/@31.995044,35.8619666,17z/data=!3m1!4b1!4m6!3m5!1s0x151ca1d1c3e183e1:0x80746ffcc3e28def!8m2!3d31.995044!4d35.8645415!16s%2Fg%2F11d_6_2qtg?hl=en-JO
+[2026-07-25T03:02:41.583Z] Navigating to https://www.google.com/maps/place/Quick+mobile/@31.995044,35.8619666,17z/data=!3m1!4b1!4m6!3m5!1s0x151ca1d1c3e183e1:0x80746ffcc3e28def!8m2!3d31.995044!4d35.8645415!16s%2Fg%2F11d_6_2qtg?hl=en-JO
+[2026-07-25T03:02:43.882Z] Reloading with English UI: https://www.google.com/maps/place/Quick+mobile/@31.995044,35.8619666,17z/data=!3m1!4b1!4m6!3m5!1s0x151ca1d1c3e183e1:0x80746ffcc3e28def!8m2!3d31.995044!4d35.8645415!16s%2Fg%2F11d_6_2qtg?hl=en
+[2026-07-25T03:02:45.824Z] Loaded page for "Quick mobile"
+[2026-07-25T03:02:46.237Z] Collecting photos...
+[2026-07-25T03:03:02.016Z] Downloaded 9 photo(s).
+[2026-07-25T03:03:02.016Z] Opening reviews...
+[2026-07-25T03:03:02.028Z] Captured 0 review(s).
+[2026-07-25T03:03:02.055Z] Extraction complete: Quick mobile (Cell phone store)
+[2026-07-25T03:03:02.055Z] Writing design brief via claude -p...
+[2026-07-25T03:03:02.056Z] --- claude -p: write brief (cwd=/Users/hideyourkids/Desktop/dev/Tools & AI/gmb-factory/sites/quick-mobile) ---
+[2026-07-25T03:05:28.887Z] Brief written to `./brief.md`. Key decisions, grounded in the photos I inspected:
+[2026-07-25T03:05:28.887Z] **Archetype — retail product/lookbook, not services.** The photos settled it: `photo-3` is a floor-to-ceiling red accessory wall (cases, cables, power banks, Chromecast), `photo-6` is an HONOR-branded storefront, `photo-1` is the street sign on Khalil As-Salem. Geometry: asymmetric split hero with an off-bleed angled storefront photo, plus a 9-tile bento mosaic anchored by the accessory wall at 2×2.
+[2026-07-25T03:05:28.887Z] **Palette is the shop's own signage, not a guess** — the red Q mark and charcoal facade panels from `photo-1`/`photo-6` give `#0E0E11` / `#1A1A1F` / `#F2F2F4` / `#E02121` / `#C9CCD4`. Body pair is `#F2F2F4` on `#0E0E11` at ~17.8:1. I flagged one trap: white on the red fails AA at 3.5:1, so red buttons take dark `#0E0E11` labels.
+[2026-07-25T03:05:28.887Z] **Type:** Readex Pro for Arabic (deliberately not Cairo — its techy, wide-aperture geometry fits consumer electronics) with Space Grotesk display echoing the extruded channel letters on the real signs.
+[2026-07-25T03:05:28.887Z] **Signature moment follows the data shape.** 3.8★ / 645 reviews with `reviews: []` means the numbers are the only social proof — so a self-drawing red rating ring at 76% with an odometer count-up on 645. Supporting beats: duotone-to-colour wipe on the bento tiles, and a magnetic Call/WhatsApp cluster with a live "Open now" chip computed from `hoursRaw`.
+[2026-07-25T03:05:28.888Z] Two things worth surfacing:
+[2026-07-25T03:05:28.888Z] - **The offering section ships with 8 generic category items and zero prices** — `menuOrServices` is empty, so I wrote a section header qualifier ("call or WhatsApp for what's in stock today") that makes an unpriced list read as deliberate rather than unfinished.
+[2026-07-25T03:05:28.888Z] - **HONOR is legible on the storefront but the copy must not claim dealership.** The photo may show it; the words may not assert it. Flagged explicitly in the brief.
+[2026-07-25T03:05:28.888Z] Empty `reviews` collapses into an outbound trust band (read/leave a review on Google, both real URLs) rather than disappearing. `facebook: null` means Instagram-only footer. Stopping here as instructed — no build started.
+[2026-07-25T03:05:29.260Z] --- claude -p: write brief exited with code 0 ---
+[2026-07-25T03:05:29.261Z] Brief written.
+[2026-07-25T03:05:29.263Z] Building site via claude -p (this can take a while)...
+[2026-07-25T03:05:29.264Z] --- claude -p: build site (cwd=/Users/hideyourkids/Desktop/dev/Tools & AI/gmb-factory/sites/quick-mobile) ---
+[2026-07-25T03:59:10.173Z] The site is built, verified, and complete.
+[2026-07-25T03:59:10.173Z] ## What shipped
+[2026-07-25T03:59:10.173Z] **Stack** — Astro 5 static, `site: https://Free-Palestine-4EVER.github.io` + `base: /quick-mobile-site/`. Every hand-written path derives from `import.meta.env.BASE_URL`; the sitemap builds fully-qualified URLs from origin + base. **0 bare-root refs in `dist/`.**
+[2026-07-25T03:59:10.173Z] **Layout** — retail archetype, driven by the data shape (9 real photos, 645 reviews, zero review text, zero menu items):
+[2026-07-25T03:59:10.173Z] - Asymmetric 46/54 hero, `photo-5` bleeding off-edge in a `-3°` frame with Ken Burns + scroll parallax, red rule running behind it, `QUICK` 700 / `MOBILE` 300 stacked at `leading 0.88` with the red Q-dot
+[2026-07-25T03:59:10.174Z] - Rotated red trust ticker → editorial about (duotone `photo-3`, drop cap in Latin, red lead-in rule in Arabic since Arabic letters join) → diagonal-clipped shelves → trust → bento → split location → merged contact/hours
+[2026-07-25T03:59:10.174Z] - Offering ships as 8 art-directed cards on a deliberately uneven 6-column grid (ghost numerals, outline icons, diagonal red hover wipe, full-width horizontal rail card at #8), each with EN + AR labels. **No prices, durations, or stock claims** — `menuOrServices` was empty.
+[2026-07-25T03:59:10.174Z] **Motion** (Motion One only) — primary signature: the ring strokes to 76% while `3.8` counts and `645` odometer-rolls digit-by-digit. Supporting: bento duotone→colour diagonal wipe staggered in reading order; magnetic dual-CTA cluster with a live open/closed chip computed from the real `hoursRaw`; plus per-section staggered entrances, parallax, spotlight-follow, pointer-tracked section bloom, map-pin drop + ripple, scroll-progress bar, side-rail spy nav, lightbox.
+[2026-07-25T03:59:10.174Z] ## Real bugs found by live testing and fixed
+[2026-07-25T03:59:10.174Z] - **`645` rendered as `546`** — `dir="rtl"` reversed the odometer's flex order
+[2026-07-25T03:59:10.174Z] - **Ticker was blank** — under RTL a `max-content` block overflows *left*, so `translateX(-50%)` walked the whole track out of view
+[2026-07-25T03:59:10.174Z] - **Star icon rendered page-height** — a component-scoped `.starmini` never matches markup rendered inside `Icons.astro`; moved to the global sheet
+[2026-07-25T03:59:10.174Z] - **Bento had two empty cells** — reordered the span sequence to tile exactly at both 4 and 2 columns
+[2026-07-25T03:59:10.174Z] - **Duplicate map pins** — `inset-inline-start` mirrored our pin off the shop under RTL; switched to physical `left`
+[2026-07-25T03:59:10.174Z] - Ring glow clipped into a visible rectangle; caption clipped away by the about `clip-path`; `@handle` bidi-flipped; page-level horizontal overflow from the rotated ticker; 4 sub-44px tap targets
+[2026-07-25T03:59:10.174Z] - Removed `priceRange: "$$"` from the JSON-LD — not in `facts.json`
+[2026-07-25T03:59:10.174Z] ## Verified
+[2026-07-25T03:59:10.174Z] `npm run build` exits 0, no warnings. All four routes + sitemap + robots + favicon present. Both languages: **zero console errors, zero page errors, zero failed requests**, before and after a full scroll. `tel:+962798050999` (stripped from `phoneIntl`), `wa.me/962798050999` (from `whatsappNumber`) with encoded Arabic greeting, `mapsUrl` used as-is, `/rate-us/` redirects to the live Google review flow. Language toggle + localStorage persistence + root redirect work both directions. Lightbox opens/navigates/closes with keyboard. Reduced-motion resolves the signature moment to its final state instead of dropping it. 390px: no overflow, all tap targets ≥44px, sticky call/WhatsApp dock. All 9 photos through `astro:assets` with specific alt text; fonts self-hosted, no external requests.
+[2026-07-25T03:59:10.175Z] One judgment call worth flagging: `photo-9` shows a sign reading "Mobile Store", not Quick mobile, so its alt text describes the scene neutrally rather than asserting it's a Quick mobile branch — and no photo's alt or copy claims a brand authorisation, even though HONOR and Belkin fixtures are visible in the frames.
+[2026-07-25T03:59:10.515Z] --- claude -p: build site exited with code 0 ---
+[2026-07-25T03:59:10.516Z] Site built at /Users/hideyourkids/Desktop/dev/Tools & AI/gmb-factory/sites/quick-mobile/dist
+[2026-07-25T03:59:10.518Z] Running Playwright QA pass...
+[2026-07-25T03:59:10.519Z] QA static server listening on http://127.0.0.1:51675
+[2026-07-25T03:59:10.520Z] Discovered routes to test: /, /ar/, /en/, /rate-us/
+[2026-07-25T03:59:11.179Z] Testing / @ mobile (chromium)...
+[2026-07-25T03:59:12.341Z] Testing / @ desktop (chromium)...
+[2026-07-25T03:59:13.721Z] Testing /ar/ @ mobile (chromium)...
+[2026-07-25T03:59:14.661Z] Testing /ar/ @ desktop (chromium)...
+[2026-07-25T03:59:16.009Z] Testing /en/ @ mobile (chromium)...
+[2026-07-25T03:59:16.874Z] Testing /en/ @ desktop (chromium)...
+[2026-07-25T03:59:18.144Z] Testing /rate-us/ @ mobile (chromium)...
+[2026-07-25T03:59:20.392Z] Testing /rate-us/ @ desktop (chromium)...
+[2026-07-25T03:59:22.253Z] Testing / @ mobile (webkit)...
+[2026-07-25T03:59:23.625Z] QA finished: 9 screenshot(s), 0 console error(s), 0 broken link(s), 0 issue(s).
+[2026-07-25T03:59:23.627Z] QA passed: 0 issue(s) logged.
+[2026-07-25T03:59:23.628Z] Shipping: git + GitHub repo + Pages...
+[2026-07-25T03:59:23.628Z] Ship: checking gh CLI authentication...
+[2026-07-25T03:59:24.328Z] Ship: gh auth OK.
+[2026-07-25T03:59:24.329Z] Ship: target repo Free-Palestine-4EVER/quick-mobile-site
+[2026-07-25T03:59:24.329Z] Ship: git init...

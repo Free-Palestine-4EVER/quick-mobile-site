@@ -1,0 +1,115 @@
+---
+import { facts, hours, t, telHref, waHref, waBase, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+import LiveChip from "./LiveChip.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<section class="contact grain" id="contact">
+  <div class="shell contact__grid">
+    <div data-reveal-group>
+      <p class="eyebrow" data-reveal>{t.contactKicker[lang]}</p>
+      <h2 class="h2" data-reveal>{t.contactTitle[lang]}</h2>
+      <p class="contact__lede" data-reveal>{t.contactLede[lang]}</p>
+
+      <!-- SUPPORTING BEAT: magnetic dual-CTA cluster with a live open-now pulse -->
+      <div class="magnet" data-reveal>
+        <span class="magnet__glow" aria-hidden="true"></span>
+        <a class="btn btn--solid" href={telHref} data-magnet="9">
+          <Icons name="call" />
+          <span>{t.ctaCall[lang]}</span>
+        </a>
+        <a class="btn" href={waHref[lang]} target="_blank" rel="noopener" data-magnet="9">
+          <Icons name="whatsapp" />
+          <span>{t.ctaWhats[lang]}</span>
+        </a>
+      </div>
+
+      <div data-reveal style="margin-block-start:1rem">
+        <LiveChip lang={lang} />
+      </div>
+
+      <a class="phoneline tlink" href={telHref} dir="ltr">{facts.phoneLocal}</a>
+
+      <!-- No email exists in facts.json, so this composer opens WhatsApp, never a mail submit -->
+      <form class="composer" data-composer data-wa={waBase} data-reveal>
+        <label for="qm-msg">{t.composerLabel[lang]}</label>
+        <textarea
+          id="qm-msg"
+          name="msg"
+          data-composer-msg
+          placeholder={t.composerPlaceholder[lang]}
+          rows="3"></textarea>
+        <button class="btn btn--solid" type="submit">
+          <Icons name="whatsapp" />
+          <span>{t.composerSend[lang]}</span>
+        </button>
+      </form>
+    </div>
+
+    <div data-reveal-group>
+      <table class="hours">
+        <caption>{t.hoursTitle[lang]}</caption>
+        <tbody>
+          {
+            hours.map((h) => (
+              <tr data-dow={h.dow} data-reveal>
+                <th scope="row">{h[lang]}</th>
+                <td dir={lang === "ar" ? "rtl" : "ltr"}>{h.label[lang]}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+
+      <p style="margin-block-start:1.4rem" class="muted" data-reveal>
+        {lang === "ar" ? facts.addressAr : facts.address} · <span class="pluscode">{facts.plusCode}</span>
+      </p>
+
+      <div style="margin-block-start:1.4rem" data-reveal>
+        <a class="btn btn--ghost" href={facts.instagram} target="_blank" rel="noopener">
+          <Icons name="instagram" />
+          <span>{t.followUs[lang]} <span dir="ltr">{facts.instagramHandle}</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { animate } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // WhatsApp deep-link composer — no email, no server, nothing to submit anywhere.
+  const form = document.querySelector<HTMLFormElement>("[data-composer]");
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const box = form.querySelector<HTMLTextAreaElement>("[data-composer-msg]");
+      const base = form.dataset.wa || "";
+      const lang = document.documentElement.lang === "ar" ? "ar" : "en";
+      const greeting =
+        lang === "ar"
+          ? "مرحباً، شفت صفحة كويك موبايل على النت وحابب أستفسر: "
+          : "مرحباً، شفت صفحة Quick mobile على النت وحابب أستفسر: ";
+      const typed = (box?.value || "").trim();
+      const text = typed ? greeting + typed : greeting.replace(/: $/, ".");
+      window.open(`${base}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    });
+  }
+
+  // The red bloom under the cluster breathes slowly — the page's quietest beat.
+  const glow = document.querySelector<HTMLElement>(".magnet__glow");
+  if (glow && !reduce) {
+    animate(
+      glow,
+      { scale: [0.85, 1.12], opacity: [0.55, 0.95] },
+      { duration: 3.4, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }
+    );
+  }
+</script>

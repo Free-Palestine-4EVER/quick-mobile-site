@@ -1,0 +1,126 @@
+---
+import { Image } from "astro:assets";
+import { shots } from "../data/photos";
+import { facts, t, telHref, waHref, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+import LiveChip from "./LiveChip.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<section class="hero grain" id="top">
+  <div class="hero__glow" aria-hidden="true"></div>
+
+  <div class="shell shell--wide hero__grid">
+    <div class="hero__type">
+      <p class="eyebrow" data-hero="1">{t.heroEyebrow[lang]}</p>
+
+      <h1 class="hero__lock">
+        <span class="w1" data-hero="2">{t.heroWordA[lang]}</span>
+        <span class="w2" data-hero="3"
+          >{t.heroWordB[lang]}<i class="hero__dot" aria-hidden="true"></i></span
+        >
+      </h1>
+
+      <div class="hero__rule" data-hero="4" aria-hidden="true"></div>
+
+      <p class="hero__lede" data-hero="5">{t.heroLede[lang]}</p>
+      <p class="hero__sub" data-hero="6">{t.heroSub[lang]}</p>
+
+      <div class="hero__cta" data-hero="7">
+        <a class="btn btn--solid" href={telHref} data-magnet="7">
+          <Icons name="call" />
+          <span>{t.ctaCall[lang]}</span>
+        </a>
+        <a
+          class="btn"
+          href={waHref[lang]}
+          target="_blank"
+          rel="noopener"
+          data-magnet="7"
+        >
+          <Icons name="whatsapp" />
+          <span>{t.ctaWhats[lang]}</span>
+        </a>
+        <LiveChip lang={lang} />
+      </div>
+
+      <div class="hero__meta" data-hero="8">
+        <span class="ratechip">
+          <s aria-hidden="true">★</s>
+          <b>{facts.rating}</b>
+          <em>{t.ratingChip[lang]}</em>
+        </span>
+        <span class="ratechip">
+          <b>{facts.reviewCount}</b>
+          <em>{t.reviewsWord[lang]}</em>
+        </span>
+        <span class="ratechip">
+          <em>{lang === "ar" ? facts.categoryAr : facts.category}</em>
+        </span>
+      </div>
+    </div>
+
+    <div class="hero__media">
+      <div class="hero__frame">
+        <Image
+          src={shots.frontDesk.src}
+          alt={shots.frontDesk.alt[lang]}
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 900px) 54vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          format="webp"
+          quality={82}
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__scroll" aria-hidden="true">
+    <i></i>
+    <span>{t.scrollHint[lang]}</span>
+  </div>
+</section>
+
+<script>
+  import { animate, stagger } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const parts = document.querySelectorAll<HTMLElement>("[data-hero]");
+  const rule = document.querySelector<HTMLElement>(".hero__rule");
+
+  if (parts.length) {
+    animate(
+      parts,
+      { opacity: [0, 1], y: [reduce ? 6 : 30, 0] },
+      {
+        duration: reduce ? 0.2 : 0.85,
+        delay: stagger(reduce ? 0.015 : 0.075, { startDelay: 0.1 }),
+        ease: [0.16, 1, 0.3, 1],
+      }
+    );
+  }
+
+  if (rule) {
+    animate(
+      rule,
+      { scaleX: [0, 1] },
+      { duration: reduce ? 0.25 : 1.1, delay: reduce ? 0.05 : 0.45, ease: [0.16, 1, 0.3, 1] }
+    );
+  }
+
+  const dot = document.querySelector<HTMLElement>(".hero__dot");
+  if (dot) {
+    animate(
+      dot,
+      { scale: [0, 1], opacity: [0, 1] },
+      reduce
+        ? { duration: 0.2, delay: 0.1 }
+        : { type: "spring", stiffness: 300, damping: 14, delay: 0.85 }
+    );
+  }
+</script>

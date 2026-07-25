@@ -1,0 +1,104 @@
+---
+import { facts, t, mapEmbedSrc, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<section class="where" id="where">
+  <div class="shell shell--wide">
+    <div class="sec__head" data-reveal-group>
+      <div>
+        <p class="eyebrow" data-reveal>{t.whereKicker[lang]}</p>
+        <h2 class="h2" data-reveal>{t.whereTitle[lang]}</h2>
+      </div>
+      <p class="sec__note" data-reveal>
+        {
+          lang === "ar"
+            ? "بشارع خليل السالم بعمّان. خُد البلَس كود إذا الشارع محيّرك."
+            : "On Khalil As-Salem St. in Amman. Take the Plus Code if the street numbering defeats you."
+        }
+      </p>
+    </div>
+
+    <div class="where__grid">
+      <div class="where__info" data-reveal-group>
+        <dl class="infoline" data-reveal>
+          <dt>{t.addressLabel[lang]}</dt>
+          <dd>{lang === "ar" ? facts.addressAr : facts.address}</dd>
+        </dl>
+        <dl class="infoline" data-reveal>
+          <dt>{t.plusCodeLabel[lang]}</dt>
+          <dd><span class="pluscode">{facts.plusCode}</span></dd>
+        </dl>
+        <dl class="infoline" data-reveal>
+          <dt>{lang === "ar" ? "التلفون" : "Phone"}</dt>
+          <dd>
+            <a class="tlink taptarget" href={`tel:${facts.phoneIntl.replace(/[^\d+]/g, "")}`} dir="ltr">
+              {facts.phoneLocal}
+            </a>
+          </dd>
+        </dl>
+        <div data-reveal>
+          <a class="btn btn--solid" href={facts.mapsUrl} target="_blank" rel="noopener" data-magnet="6">
+            <span>{t.directions[lang]}</span>
+            <Icons name="arrow" />
+          </a>
+        </div>
+      </div>
+
+      <div class="mapwrap" data-map data-reveal>
+        <iframe
+          src={mapEmbedSrc}
+          title={lang === "ar" ? "خريطة موقع كويك موبايل" : "Map showing Quick mobile"}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+        <div class="pin" data-pin aria-hidden="true">
+          <svg viewBox="0 0 44 54">
+            <path
+              d="M22 1C11.5 1 3 9.5 3 20c0 13.5 19 33 19 33s19-19.5 19-33C41 9.5 32.5 1 22 1Z"
+              fill="#E02121"
+              stroke="#0E0E11"
+              stroke-width="2"></path>
+            <circle cx="22" cy="19.5" r="6.5" fill="#0E0E11"></circle>
+          </svg>
+          <span class="pin__ripple"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { animate, inView } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const map = document.querySelector<HTMLElement>("[data-map]");
+  const pin = document.querySelector<HTMLElement>("[data-pin]");
+
+  if (map && pin) {
+    let dropped = false;
+    const stopPin = inView(
+      map,
+      () => {
+        if (dropped) return;
+        dropped = true;
+        animate(
+          pin,
+          { opacity: [0, 1], y: [-70, 0] },
+          reduce
+            ? { duration: 0.22 }
+            : { type: "spring", stiffness: 260, damping: 16, delay: 0.15 }
+        ).finished.then(() => {
+          pin.dataset.dropped = "true";
+        });
+      },
+      { amount: 0.35 }
+    );
+    window.addEventListener("pagehide", () => stopPin(), { once: true });
+  }
+</script>

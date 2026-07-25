@@ -1,0 +1,20 @@
+---
+import { t, telHref, waHref, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<div class="dock" data-show="false">
+  <a href={telHref}>
+    <Icons name="call" />
+    <span>{t.ctaCall[lang]}</span>
+  </a>
+  <a href={waHref[lang]} target="_blank" rel="noopener">
+    <Icons name="whatsapp" />
+    <span>{t.ctaWhats[lang]}</span>
+  </a>
+</div>

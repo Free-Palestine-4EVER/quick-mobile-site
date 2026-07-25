@@ -1,0 +1,26 @@
+---
+import { facts, t, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const brand = lang === "ar" ? facts.nameAr : facts.name;
+const year = 2026;
+---
+
+<footer class="foot">
+  <div class="shell shell--wide foot__in">
+    <p>
+      © {year} {brand} · {lang === "ar" ? facts.addressAr : facts.address} · {t.rights[lang]}
+    </p>
+    <div class="foot__links">
+      <a class="iglink tlink" href={facts.instagram} target="_blank" rel="noopener me">
+        <Icons name="instagram" />
+        <span dir="ltr">{facts.instagramHandle}</span>
+      </a>
+      <a class="tlink taptarget" href="#top">{t.toTop[lang]}</a>
+    </div>
+  </div>
+</footer>

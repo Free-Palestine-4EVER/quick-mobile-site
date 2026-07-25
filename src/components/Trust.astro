@@ -1,0 +1,202 @@
+---
+import { Image } from "astro:assets";
+import { shots } from "../data/photos";
+import { facts, t, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+const R = 54;
+const CIRC = +(2 * Math.PI * R).toFixed(2); // 339.29
+const FILL = +((facts.rating / 5) * CIRC).toFixed(2); // 76% of the ring
+const digits = String(facts.reviewCount).split("");
+---
+
+<section class="trust" id="trust">
+  <div class="shell">
+    <div class="sec__head" data-reveal-group>
+      <div>
+        <p class="eyebrow" data-reveal>{t.trustKicker[lang]}</p>
+        <h2 class="h2" data-reveal>{t.trustTitle[lang]}</h2>
+      </div>
+      <p class="sec__note" data-reveal>{t.pride3[lang]}</p>
+    </div>
+
+    <div class="trust__grid">
+      <!-- PRIMARY SIGNATURE MOMENT: the ring draws to 3.8/5 while the number counts -->
+      <div class="ringwrap" data-ring>
+        <svg viewBox="0 0 120 120" role="img" aria-label={`${facts.rating} / 5`}>
+          <circle class="ring__track" cx="60" cy="60" r={R}></circle>
+          <circle
+            class="ring__fill"
+            cx="60"
+            cy="60"
+            r={R}
+            stroke-dasharray={CIRC}
+            stroke-dashoffset={+(CIRC - FILL).toFixed(2)}
+            data-ring-fill
+            data-target={FILL}
+            data-circ={CIRC}></circle>
+        </svg>
+        <div class="ring__inner">
+          <span class="ring__num" data-count={facts.rating} data-decimals="1">
+            {facts.rating}
+          </span>
+          <span class="ring__of">{lang === "ar" ? "من ٥" : "out of 5"}</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="stats" data-reveal-group>
+          <div class="stat" data-reveal>
+            <div class="stat__v">
+              <span class="odo" data-odo aria-label={String(facts.reviewCount)}>
+                {
+                  digits.map((d) => (
+                    <span class="odo__d" data-digit={d} aria-hidden="true">
+                      {/* pre-set so the real number renders correctly without JS */}
+                      <i style={`transform: translateY(-${d}em)`}>
+                        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                          <b>{n}</b>
+                        ))}
+                      </i>
+                    </span>
+                  ))
+                }
+              </span>
+            </div>
+            <p class="stat__l">{t.statReviews[lang]}</p>
+          </div>
+
+          <div class="stat" data-reveal>
+            <div class="stat__v stat__v--word">{t.statLateValue[lang]}</div>
+            <p class="stat__l">{t.statLate[lang]}</p>
+          </div>
+        </div>
+
+        <ul class="pride" data-reveal-group role="list">
+          <li data-reveal>{t.pride1[lang]}</li>
+          <li data-reveal>{t.pride2[lang]}</li>
+          <li data-reveal>{t.pride3[lang]}</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Social proof: reviews[] is empty, so no quotes — an outbound trust gesture instead -->
+    <div class="band" data-reveal-group>
+      <div class="band__main">
+        <p class="eyebrow" data-reveal>
+          <Icons name="star" class="starmini" />
+          {t.statRating[lang]}
+        </p>
+        <p class="band__t" data-reveal>{t.proofBand[lang]}</p>
+        <div class="band__btns" data-reveal>
+          <a class="btn btn--ghost" href={facts.mapsUrl} target="_blank" rel="noopener">
+            <span>{t.readReviews[lang]}</span>
+            <Icons name="arrow" />
+          </a>
+          <a class="btn btn--solid" href={facts.reviewUrl} target="_blank" rel="noopener">
+            <span>{t.leaveReview[lang]}</span>
+            <Icons name="arrow" />
+          </a>
+        </div>
+      </div>
+
+      <a class="band__ig" href={facts.instagram} target="_blank" rel="noopener" data-reveal>
+        <Image
+          src={shots.nightNeon.src}
+          alt={shots.nightNeon.alt[lang]}
+          widths={[420, 720]}
+          sizes="(min-width: 900px) 34vw, 100vw"
+          format="webp"
+          quality={78}
+          loading="lazy"
+        />
+        <span class="band__handle" dir="ltr">{facts.instagramHandle}</span>
+        <span class="band__cap">{t.igCaption[lang]}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { animate, inView } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wrap = document.querySelector<HTMLElement>("[data-ring]");
+
+  if (wrap) {
+    let fired = false;
+    const stopRing = inView(
+      wrap,
+      () => {
+        if (fired) return;
+        fired = true;
+
+        // 1 — the ring strokes itself clockwise to 76% of its circumference
+        const fill = wrap.querySelector<SVGCircleElement>("[data-ring-fill]");
+        if (fill) {
+          const circ = Number(fill.dataset.circ);
+          const target = Number(fill.dataset.target);
+          animate(
+            fill,
+            { strokeDashoffset: [circ, circ - target] },
+            { duration: reduce ? 0.22 : 1.1, ease: [0.16, 1, 0.3, 1] }
+          );
+        }
+
+        // 2 — the rating counts up in the ring's centre
+        const num = wrap.querySelector<HTMLElement>("[data-count]");
+        if (num) {
+          const to = Number(num.dataset.count);
+          const dp = Number(num.dataset.decimals || 0);
+          const controls = animate(0, to, {
+            duration: reduce ? 0.22 : 1.1,
+            ease: [0.16, 1, 0.3, 1],
+            onUpdate: (v: number) => {
+              num.textContent = v.toFixed(dp);
+            },
+          });
+          controls.finished.then(() => {
+            num.textContent = to.toFixed(dp);
+          });
+        }
+      },
+      { amount: 0.4 }
+    );
+    window.addEventListener("pagehide", () => stopRing(), { once: true });
+  }
+
+  // 3 — 645 odometer-rolls digit by digit, 60ms apart
+  const odo = document.querySelector<HTMLElement>("[data-odo]");
+  if (odo) {
+    let rolled = false;
+    const stopOdo = inView(
+      odo,
+      () => {
+        if (rolled) return;
+        rolled = true;
+        const cells = odo.querySelectorAll<HTMLElement>(".odo__d");
+        cells.forEach((cell, i) => {
+          const strip = cell.querySelector<HTMLElement>("i");
+          const d = Number(cell.dataset.digit || 0);
+          if (!strip) return;
+          animate(
+            strip,
+            { y: ["0em", `${-d}em`] },
+            {
+              duration: reduce ? 0.2 : 1.15,
+              delay: reduce ? 0 : i * 0.06,
+              ease: [0.16, 1, 0.3, 1],
+            }
+          );
+        });
+      },
+      { amount: 0.5 }
+    );
+    window.addEventListener("pagehide", () => stopOdo(), { once: true });
+  }
+</script>

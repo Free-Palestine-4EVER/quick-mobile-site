@@ -1,0 +1,108 @@
+---
+import { shelves, t, waHref, telHref, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const other: Lang = lang === "ar" ? "en" : "ar";
+---
+
+<section class="shelves grain" id="shelves">
+  <div class="shell">
+    <div class="sec__head" data-reveal-group>
+      <div>
+        <p class="eyebrow" data-reveal>{t.shelvesKicker[lang]}</p>
+        <h2 class="h2" data-reveal>{t.shelvesTitle[lang]}</h2>
+      </div>
+      <p class="sec__note" data-reveal>{t.shelvesNote[lang]}</p>
+    </div>
+
+    <ul class="shelfgrid" data-reveal-group role="list">
+      {
+        shelves.map((s, i) => (
+          <li class="shelf" data-reveal>
+            <span class="shelf__no" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span class="shelf__icon" aria-hidden="true">
+              <Icons name={s.icon} />
+            </span>
+            <p class="shelf__label">
+              {s[lang]}
+              <span class="shelf__alt" lang={other}>{s[other]}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="shelves__foot" data-reveal-group>
+      <a class="btn btn--solid" href={waHref[lang]} target="_blank" rel="noopener" data-reveal data-magnet="6">
+        <Icons name="whatsapp" />
+        <span>{t.shelvesAsk[lang]}</span>
+      </a>
+      <a class="btn btn--ghost" href={telHref} data-reveal>
+        <Icons name="call" />
+        <span>{t.ctaCall[lang]}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { inView } from "motion";
+
+  // Follow the pointer with the section's red bloom — desktop, fine pointers only.
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const sec = document.querySelector<HTMLElement>(".shelves");
+
+  if (sec && fine && !reduce) {
+    let raf = 0;
+    let x = 82;
+    sec.addEventListener(
+      "pointermove",
+      (e) => {
+        const r = sec.getBoundingClientRect();
+        x = ((e.clientX - r.left) / r.width) * 100;
+        if (!raf) {
+          raf = requestAnimationFrame(() => {
+            sec.style.setProperty("--sh-x", x + "%");
+            raf = 0;
+          });
+        }
+      },
+      { passive: true }
+    );
+  }
+
+  // Icons draw themselves in as each card group arrives.
+  const grid = document.querySelector<HTMLElement>(".shelfgrid");
+  if (grid) {
+    const stopShelfIcons = inView(
+      grid,
+      () => {
+        const icons = grid.querySelectorAll<SVGPathElement>(".shelf__icon svg *");
+        icons.forEach((p, i) => {
+          p.animate(
+            [
+              { opacity: 0, transform: "scale(0.75)" },
+              { opacity: 1, transform: "scale(1)" },
+            ],
+            {
+              duration: reduce ? 160 : 520,
+              delay: reduce ? 0 : 120 + i * 22,
+              easing: "cubic-bezier(.16,1,.3,1)",
+              fill: "backwards",
+            }
+          );
+        });
+      },
+      { amount: 0.2 }
+    );
+    // inView() returns a plain cleanup function
+    window.addEventListener("pagehide", () => stopShelfIcons(), { once: true });
+  }
+</script>

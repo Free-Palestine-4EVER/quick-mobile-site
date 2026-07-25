@@ -1,0 +1,28 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "./Hero.astro";
+import Ticker from "./Ticker.astro";
+import About from "./About.astro";
+import Shelves from "./Shelves.astro";
+import Trust from "./Trust.astro";
+import Tour from "./Tour.astro";
+import Where from "./Where.astro";
+import Contact from "./Contact.astro";
+import type { Lang } from "../data/site";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<Base lang={lang}>
+  <Hero lang={lang} />
+  <Ticker lang={lang} />
+  <About lang={lang} />
+  <Shelves lang={lang} />
+  <Trust lang={lang} />
+  <Tour lang={lang} />
+  <Where lang={lang} />
+  <Contact lang={lang} />
+</Base>

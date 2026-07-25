@@ -1,0 +1,153 @@
+---
+import { Image, getImage } from "astro:assets";
+import { shots, bento } from "../data/photos";
+import { t, type Lang } from "../data/site";
+import Icons from "./Icons.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+
+type ShotKey = keyof typeof shots;
+
+// Resolve one large variant per photo up front for the lightbox — base-path correct already.
+const tiles = await Promise.all(
+  bento.map(async (b) => {
+    const shot = shots[b.key as ShotKey];
+    const full = await getImage({
+      src: shot.src,
+      width: 1600,
+      format: "webp",
+      quality: 84,
+    });
+    return { ...b, shot, fullSrc: full.src };
+  })
+);
+---
+
+<section class="tour grain" id="tour">
+  <div class="shell shell--wide">
+    <div class="sec__head" data-reveal-group>
+      <div>
+        <p class="eyebrow" data-reveal>{t.tourKicker[lang]}</p>
+        <h2 class="h2" data-reveal>{t.tourTitle[lang]}</h2>
+      </div>
+      <p class="sec__note" data-reveal>{t.tourNote[lang]}</p>
+    </div>
+
+    <div class="bento" data-bento>
+      {
+        tiles.map((tl, i) => (
+          <button
+            type="button"
+            class={`tile tile--${tl.span}`}
+            data-tile
+            data-i={i}
+            data-full={tl.fullSrc}
+            data-alt={tl.shot.alt[lang]}
+            aria-label={tl.shot.alt[lang]}
+          >
+            <Image
+              src={tl.shot.src}
+              alt={tl.shot.alt[lang]}
+              widths={[380, 620, 900]}
+              sizes="(min-width: 780px) 34vw, 50vw"
+              format="webp"
+              quality={78}
+              loading="lazy"
+            />
+            <span class="tile__ring" aria-hidden="true" />
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<div class="lb" data-lb data-open="false" role="dialog" aria-modal="true" aria-label={t.tourTitle[lang]}>
+  <button type="button" class="lb__ctrl" data-lb-close aria-label={t.close[lang]}>
+    <Icons name="close" />
+  </button>
+  <button type="button" class="lb__nav lb__nav--p" data-lb-prev aria-label={t.prev[lang]}>
+    <Icons name="chev" />
+  </button>
+  <button type="button" class="lb__nav lb__nav--n" data-lb-next aria-label={t.next[lang]}>
+    <Icons name="chev" class="flip" />
+  </button>
+  <figure>
+    <img class="lb__img" data-lb-img src="" alt="" />
+    <figcaption class="lb__cap" data-lb-cap></figcaption>
+  </figure>
+</div>
+
+<script>
+  import { inView } from "motion";
+
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const grid = document.querySelector<HTMLElement>("[data-bento]");
+  const tiles = Array.from(document.querySelectorAll<HTMLElement>("[data-tile]"));
+
+  // SUPPORTING BEAT: duotone → colour diagonal wipe, staggered in reading order.
+  if (grid) {
+    const stopBento = inView(
+      grid,
+      () => {
+        tiles.forEach((tile, i) => {
+          const wait = reduce ? i * 12 : Math.min(i, 10) * 80;
+          window.setTimeout(() => {
+            tile.dataset.revealed = "true";
+          }, wait);
+        });
+      },
+      { amount: 0.12 }
+    );
+    window.addEventListener("pagehide", () => stopBento(), { once: true });
+  }
+
+  // ── lightbox ─────────────────────────────────────────────────────────
+  const lb = document.querySelector<HTMLElement>("[data-lb]");
+  const lbImg = document.querySelector<HTMLImageElement>("[data-lb-img]");
+  const lbCap = document.querySelector<HTMLElement>("[data-lb-cap]");
+  let idx = 0;
+  let lastFocus: HTMLElement | null = null;
+
+  const show = (i: number) => {
+    if (!lb || !lbImg || !lbCap || !tiles.length) return;
+    idx = (i + tiles.length) % tiles.length;
+    const tile = tiles[idx];
+    lbImg.src = tile.dataset.full || "";
+    lbImg.alt = tile.dataset.alt || "";
+    lbCap.textContent = tile.dataset.alt || "";
+  };
+
+  const open = (i: number) => {
+    if (!lb) return;
+    lastFocus = document.activeElement as HTMLElement;
+    show(i);
+    lb.dataset.open = "true";
+    document.body.style.overflow = "hidden";
+    lb.querySelector<HTMLElement>("[data-lb-close]")?.focus();
+  };
+
+  const close = () => {
+    if (!lb) return;
+    lb.dataset.open = "false";
+    document.body.style.overflow = "";
+    lastFocus?.focus();
+  };
+
+  tiles.forEach((tile, i) => tile.addEventListener("click", () => open(i)));
+  lb?.querySelector("[data-lb-close]")?.addEventListener("click", close);
+  lb?.querySelector("[data-lb-prev]")?.addEventListener("click", () => show(idx - 1));
+  lb?.querySelector("[data-lb-next]")?.addEventListener("click", () => show(idx + 1));
+  lb?.addEventListener("click", (e) => {
+    if (e.target === lb) close();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!lb || lb.dataset.open !== "true") return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowRight") show(idx + 1);
+    if (e.key === "ArrowLeft") show(idx - 1);
+  });
+</script>

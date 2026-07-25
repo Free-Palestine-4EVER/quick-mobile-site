@@ -1,0 +1,19 @@
+{
+  "name": "quick-mobile-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^5.6.1",
+    "motion": "^12.6.3",
+    "sharp": "^0.34.1",
+    "@fontsource-variable/readex-pro": "^5.2.5",
+    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource/space-grotesk": "^5.2.5"
+  }
+}

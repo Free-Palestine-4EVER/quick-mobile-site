@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://Free-Palestine-4EVER.github.io/quick-mobile-site/sitemap.xml
